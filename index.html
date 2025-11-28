@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Descargar JSON</title>
+  <style>
+    body { font-family: Arial, sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; background:#f5f5f5; margin:0; }
+    .card { background:#fff; padding:24px; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.08); text-align:center; }
+    button { padding:10px 18px; font-size:16px; border:none; border-radius:6px; cursor:pointer; background:#0b79d0; color:white; }
+    button:active{ transform:translateY(1px); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Descargar archivo JSON</h2>
+    <p>El archivo JSON debe estar en la misma carpeta que este archivo HTML y llamarse <code>archivo.json</code>.</p>
+
+    <!-- Botón que dispara la descarga -->
+    <button id="downloadBtn">Descargar JSON</button>
+
+    <!-- Fallback (opcional). No visible pero útil si prefieres enlace directo -->
+    <a id="fallbackLink" href="./marco_dgdg.json" download style="display:none">Descarga</a>
+  </div>
+
+  <script>
+    const btn = document.getElementById('downloadBtn');
+    const fallback = document.getElementById('fallbackLink');
+
+    btn.addEventListener('click', async () => {
+      const ruta = './archivo.json'; // <-- cambia el nombre si tu JSON se llama distinto (ej. './data.json')
+
+      try {
+        // Intentamos traer el archivo vía fetch y forzar descarga (buena práctica si quieres nombrar el archivo)
+        const resp = await fetch(ruta);
+        if (!resp.ok) throw new Error('No se pudo obtener el archivo: ' + resp.status);
+
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        // nombre con el que se guardará localmente
+        a.download = 'archivo.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.warn('Fallo fetch, intentando fallback directo:', err);
+        // Fallback: usar enlace con atributo download (funciona si el navegador permite acceso directo)
+        fallback.click();
+      }
+    });
+  </script>
+</body>
+</html>
